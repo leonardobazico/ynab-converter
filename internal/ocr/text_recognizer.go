@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 )
 
 const (
@@ -16,8 +17,9 @@ const (
 	recognizeScript    = `import json, sys
 from PIL import Image
 from rapidocr import RapidOCR
-width = Image.open(sys.argv[1]).width
-result = RapidOCR()(sys.argv[1], use_cls=False)
+image_path = sys.stdin.read()
+width = Image.open(image_path).width
+result = RapidOCR()(image_path, use_cls=False)
 lines = [
     {"text": text, "left": float(min(x for x, _ in box)) / width, "right": float(max(x for x, _ in box)) / width}
     for text, box in zip(result.txts or (), result.boxes if result.boxes is not None else ())
@@ -56,12 +58,12 @@ func recognizeWithRapidOCR(ctx context.Context, imagePath string) ([]TextLine, e
 		return nil, fmt.Errorf("fail to open file: %w", err)
 	}
 
-	// #nosec G204 -- the arguments are constants and the image path, which the script receives as data
 	command := exec.CommandContext(ctx, "uv", "run", "--no-project", "--quiet",
 		"--python", pythonVersion,
 		"--with", "rapidocr=="+rapidOCRVersion,
 		"--with", "onnxruntime=="+onnxRuntimeVersion,
-		"python", "-c", recognizeScript, imagePath)
+		"python", "-c", recognizeScript)
+	command.Stdin = strings.NewReader(imagePath)
 	var stderr bytes.Buffer
 	command.Stderr = &stderr
 

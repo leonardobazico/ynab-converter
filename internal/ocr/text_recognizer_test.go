@@ -22,7 +22,7 @@ func TestTextRecognizer(t *testing.T) {
 		}
 		// Given
 		recognizer := ocr.NewTextRecognizer()
-		screenshotPath := filepath.Join("..", "..", "tests", "utils", "examples", "cobee", "spanish_several_days.png")
+		screenshotPath := cobeeExamplePath("spanish_several_days.png")
 		// When
 		lines, err := recognizer.RecognizeLines(t.Context(), screenshotPath)
 		// Then
@@ -40,6 +40,28 @@ func TestTextRecognizer(t *testing.T) {
 		}
 		assert.Less(t, lines[9].Right, 0.2, "icon is in the left column")
 		assert.Greater(t, lines[2].Left, 0.75, "amount is in the right column")
+	})
+
+	t.Run("should read a screenshot whose path has spaces and accents", func(t *testing.T) {
+		t.Parallel()
+
+		if os.Getenv("SKIP_INTEGRATION") == "true" {
+			t.Skip("Skipping integration test")
+		}
+		// Given
+		screenshot, err := os.ReadFile(cobeeExamplePath("spanish_one_day.png"))
+		require.NoError(t, err)
+		screenshotDirectory := t.TempDir()
+		root, err := os.OpenRoot(screenshotDirectory)
+		require.NoError(t, err)
+		require.NoError(t, root.WriteFile("screen shot ñ.png", screenshot, 0o600))
+		require.NoError(t, root.Close())
+		screenshotPath := filepath.Join(screenshotDirectory, "screen shot ñ.png")
+		// When
+		lines, err := ocr.NewTextRecognizer().RecognizeLines(t.Context(), screenshotPath)
+		// Then
+		require.NoError(t, err)
+		assert.Equal(t, "3 Dic 2026", textsOf(lines)[0])
 	})
 
 	t.Run("should fail when the screenshot does not exist", func(t *testing.T) {
@@ -75,4 +97,8 @@ func textsOf(lines []ocr.TextLine) []string {
 	}
 
 	return texts
+}
+
+func cobeeExamplePath(fileName string) string {
+	return filepath.Join("..", "..", "tests", "utils", "examples", "cobee", fileName)
 }
