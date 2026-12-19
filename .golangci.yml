@@ -13,6 +13,7 @@ linters:
     - copyloopvar
     - cyclop
     - decorder
+    - depguard
     - dogsled
     - dupl
     - dupword
@@ -98,12 +99,66 @@ linters:
     - wrapcheck
     - zerologlint
   disable:
-    - depguard
     - forbidigo
     - importas
     - tparallel
     - wsl
   settings:
+    depguard:
+      rules:
+        core:
+          files:
+            - '**/pkg/reports/*.go'
+          deny:
+            - pkg: ynabconverter/pkg/reports/
+              desc: pkg/reports is the core; define what it needs here and let sources and exporters depend on it
+            - pkg: ynabconverter/internal
+              desc: pkg/reports is the core; let sources reach external systems through internal
+        cashapp-source:
+          files:
+            - '**/pkg/reports/cashapp/*.go'
+          deny:
+            - pkg: ynabconverter/pkg/reports/cobee
+              desc: sources are independent; move shared code to pkg/reports
+            - pkg: ynabconverter/pkg/reports/ynab
+              desc: sources produce reports.Transactioner; only cmd turns them into YNAB records
+        cobee-source:
+          files:
+            - '**/pkg/reports/cobee/*.go'
+          deny:
+            - pkg: ynabconverter/pkg/reports/cashapp
+              desc: sources are independent; move shared code to pkg/reports
+            - pkg: ynabconverter/pkg/reports/ynab
+              desc: sources produce reports.Transactioner; only cmd turns them into YNAB records
+        ynab-exporter:
+          files:
+            - '**/pkg/reports/ynab/*.go'
+            - '!$test'
+          deny:
+            - pkg: ynabconverter/pkg/reports/cashapp
+              desc: the YNAB exporter takes reports.Transactioner, never a specific source
+            - pkg: ynabconverter/pkg/reports/cobee
+              desc: the YNAB exporter takes reports.Transactioner, never a specific source
+        infrastructure:
+          files:
+            - '**/internal/**/*.go'
+          deny:
+            - pkg: ynabconverter/pkg
+              desc: internal wraps external systems and must not know the domain; pass domain types in from pkg
+        process-execution:
+          files:
+            - $all
+            - '!**/internal/ocr/*.go'
+            - '!**/cmd/**/*_test.go'
+          deny:
+            - pkg: os/exec
+              desc: run processes only from an infrastructure wrapper in internal, like internal/ocr
+        no-mocks:
+          files:
+            - $all
+          deny:
+            - pkg: github.com/stretchr/testify/mock
+              desc: use real objects or a Nullable created with CreateNull instead of mocks
     paralleltest:
       ignore-missing: false
       ignore-missing-subtests: true
