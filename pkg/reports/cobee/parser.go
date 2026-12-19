@@ -14,17 +14,14 @@ import (
 var (
 	ErrMissingDate   = errors.New("transaction has no date header above it and no fallback date was given")
 	ErrMissingAmount = errors.New("transaction has no amount")
+	ErrInvalidDate   = errors.New("date header names a day that does not exist")
 )
 
-const (
-	dateHeaderLayout = "2 Jan 2006"
-	cancelledStatus  = "Cancelled"
-)
-
-// OCR reads Cobee's stylized minus sign as various characters, so any single sign before the euro counts as negative.
 var (
-	amountPattern = regexp.MustCompile(`^(\S?)\s*€\s*([\d,]+\.\d{2})$`)
-	savedPattern  = regexp.MustCompile(`^Saved\s*€`)
+	dateHeaderPattern = regexp.MustCompile(`^(\d{1,2})\s+(\p{L}{3})\.?\s+(\d{4})$`)
+	// OCR reads Cobee's stylized minus sign as various characters, so any single non-digit sign counts as negative.
+	amountPattern = regexp.MustCompile(`^(\D?)(\d{1,3}(?:[.,]\d{3})*|\d+)[.,](\d{2})$`)
+	savingPattern = regexp.MustCompile(`^(Saved|Ahorras)\b`)
 )
 
 type pendingTransaction struct {
@@ -36,7 +33,8 @@ type pendingTransaction struct {
 }
 
 // ParseLines turns OCR text lines of a Cobee transaction list, in reading order, into transactions.
-// Transactions above the first date header get fallbackDate; a zero fallbackDate means none.
+// It reads the English and Spanish app. Transactions above the first date header get fallbackDate;
+// a zero fallbackDate means none.
 func ParseLines(lines []string, fallbackDate time.Time) ([]reports.Transaction, error) {
 	pendingTransactions, err := groupLines(lines, fallbackDate)
 	if err != nil {
@@ -45,7 +43,7 @@ func ParseLines(lines []string, fallbackDate time.Time) ([]reports.Transaction, 
 
 	transactions := []reports.Transaction{}
 	for _, pending := range pendingTransactions {
-		if pending.status == cancelledStatus {
+		if isCancelled(pending.status) {
 			continue
 		}
 
@@ -66,35 +64,110 @@ func groupLines(lines []string, fallbackDate time.Time) ([]*pendingTransaction, 
 
 	for _, rawLine := range lines {
 		line := strings.TrimSpace(rawLine)
-		if date, err := time.Parse(dateHeaderLayout, line); err == nil {
-			currentDate = date
+		headerDate, err := parseDateHeader(line)
+		if err != nil {
+			return nil, err
+		}
+
+		if headerDate != nil {
+			currentDate = *headerDate
 
 			continue
 		}
 
-		if savedPattern.MatchString(line) || line == "" {
+		if line == "" || savingPattern.MatchString(line) {
 			continue
 		}
 
-		last := lastOf(pendingTransactions)
-		if match := amountPattern.FindStringSubmatch(line); match != nil && last != nil {
-			if err := last.setAmount(match[1], match[2]); err != nil {
-				return nil, err
-			}
-
-			continue
-		}
-
-		if last != nil && last.status == "" {
-			last.status = line
-
-			continue
-		}
-
-		pendingTransactions = append(pendingTransactions, newPendingTransaction(line, currentDate))
+		pendingTransactions = appendLine(pendingTransactions, line, currentDate)
 	}
 
 	return pendingTransactions, nil
+}
+
+func appendLine(pendingTransactions []*pendingTransaction, line string, date time.Time) []*pendingTransaction {
+	last := lastOf(pendingTransactions)
+	if amount, isAmount := parseAmount(line); isAmount && last != nil {
+		last.amount = amount
+		last.hasAmount = true
+
+		return pendingTransactions
+	}
+
+	if last != nil && last.status == "" {
+		last.status = line
+
+		return pendingTransactions
+	}
+
+	return append(pendingTransactions, newPendingTransaction(line, date))
+}
+
+// parseDateHeader returns nil when the line is not a date header.
+func parseDateHeader(line string) (*time.Time, error) {
+	match := dateHeaderPattern.FindStringSubmatch(line)
+	if match == nil {
+		return nil, nil //nolint:nilnil // a line that is not a date header is not an error
+	}
+
+	month, isMonth := monthByAbbreviation(match[2])
+	if !isMonth {
+		return nil, nil //nolint:nilnil // a line that is not a date header is not an error
+	}
+
+	day, _ := strconv.Atoi(match[1])
+	year, _ := strconv.Atoi(match[3])
+	date := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+	if date.Day() != day {
+		return nil, fmt.Errorf("%q: %w", line, ErrInvalidDate)
+	}
+
+	return &date, nil
+}
+
+func monthByAbbreviation(abbreviation string) (time.Month, bool) {
+	months := map[string]time.Month{
+		"jan": time.January, "ene": time.January,
+		"feb": time.February,
+		"mar": time.March,
+		"apr": time.April, "abr": time.April,
+		"may": time.May,
+		"jun": time.June,
+		"jul": time.July,
+		"aug": time.August, "ago": time.August,
+		"sep": time.September,
+		"oct": time.October,
+		"nov": time.November,
+		"dec": time.December, "dic": time.December,
+	}
+	month, isMonth := months[strings.ToLower(abbreviation)]
+
+	return month, isMonth
+}
+
+func parseAmount(line string) (float32, bool) {
+	compact := strings.ReplaceAll(line, " ", "")
+	if !strings.Contains(compact, "€") {
+		return 0, false
+	}
+
+	match := amountPattern.FindStringSubmatch(strings.ReplaceAll(compact, "€", ""))
+	if match == nil {
+		return 0, false
+	}
+
+	sign, integerPart, cents := match[1], match[2], match[3]
+	digits := strings.NewReplacer(".", "", ",", "").Replace(integerPart) + "." + cents
+	amount, _ := strconv.ParseFloat(digits, 32)
+	if sign != "" && sign != "+" {
+		amount = -amount
+	}
+
+	return float32(amount), true
+}
+
+func isCancelled(status string) bool {
+	return status == "Cancelled" || status == "Anulada"
 }
 
 func newPendingTransaction(merchant string, date time.Time) *pendingTransaction {
@@ -107,22 +180,6 @@ func lastOf(pendingTransactions []*pendingTransaction) *pendingTransaction {
 	}
 
 	return pendingTransactions[len(pendingTransactions)-1]
-}
-
-func (pending *pendingTransaction) setAmount(sign, digits string) error {
-	amount, err := strconv.ParseFloat(strings.ReplaceAll(digits, ",", ""), 32)
-	if err != nil {
-		return fmt.Errorf("error parsing amount of %s: %w", pending.merchant, err)
-	}
-
-	pending.amount = float32(amount)
-	if sign != "" {
-		pending.amount = -pending.amount
-	}
-
-	pending.hasAmount = true
-
-	return nil
 }
 
 func (pending *pendingTransaction) toTransaction() (reports.Transaction, error) {
