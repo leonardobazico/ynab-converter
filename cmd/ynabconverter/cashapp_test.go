@@ -23,6 +23,7 @@ func TestCash2ynab(t *testing.T) {
 	projectFolderPath := getProjectFolderPath(t)
 	cli := buildCli(t, projectFolderPath)
 	t.Run("should run ynabconverter cashapp command and get the output", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "tests/utils/examples/cash_app_report_sample.csv")
 		cmd.Env = append([]string{}, os.Environ()...)
@@ -39,6 +40,7 @@ func TestCash2ynab(t *testing.T) {
 	})
 
 	t.Run("should fail when file does not exist", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "tests/utils/examples/does-not-exist.csv")
 		cmd.Env = append([]string{}, os.Environ()...)
@@ -55,6 +57,7 @@ func TestCash2ynab(t *testing.T) {
 	})
 
 	t.Run("should fail when file is not provided", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "")
 		cmd.Env = append([]string{}, os.Environ()...)
@@ -71,6 +74,7 @@ func TestCash2ynab(t *testing.T) {
 	})
 
 	t.Run("should handle absolute path", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(
 			t.Context(),
@@ -93,6 +97,7 @@ func TestCash2ynab(t *testing.T) {
 	})
 
 	t.Run("should handle relative path", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "./tests/utils/examples/cash_app_report_sample.csv")
 		cmd.Env = append([]string{}, os.Environ()...)
@@ -109,6 +114,7 @@ func TestCash2ynab(t *testing.T) {
 	})
 
 	t.Run("should handle level up relative path", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(
 			t.Context(),
