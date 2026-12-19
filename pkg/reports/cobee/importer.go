@@ -9,8 +9,6 @@ import (
 	"ynabconverter/pkg/reports"
 )
 
-// Cobee draws merchant logos in a left column that OCR reads as text ("TMB", "Metro", "YA"); measured on real
-// screenshots that text ends before 0.16 of the width, while merchant names and date headers reach past 0.18.
 const iconColumnRightEdge = 0.18
 
 type ScreenshotImporter struct {
@@ -21,7 +19,6 @@ func NewScreenshotImporter(recognizer ocr.TextRecognizer) ScreenshotImporter {
 	return ScreenshotImporter{recognizer: recognizer}
 }
 
-// ImportScreenshot reads the transactions of a Cobee screenshot. See ParseLines for fallbackDate.
 func (importer ScreenshotImporter) ImportScreenshot(
 	ctx context.Context,
 	screenshotPath string,
@@ -38,7 +35,7 @@ func (importer ScreenshotImporter) ImportScreenshot(
 func withoutIconText(textLines []ocr.TextLine) []string {
 	lines := make([]string, 0, len(textLines))
 	for _, textLine := range textLines {
-		isIconText := textLine.Right < iconColumnRightEdge && !dateHeaderPattern.MatchString(textLine.Text)
+		isIconText := textLine.Right < iconColumnRightEdge && !isDateHeader(textLine.Text)
 		if !isIconText {
 			lines = append(lines, textLine.Text)
 		}

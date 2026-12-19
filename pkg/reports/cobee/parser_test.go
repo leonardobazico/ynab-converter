@@ -16,7 +16,7 @@ func TestParseLines(t *testing.T) {
 
 	t.Run("should parse english transactions and skip cancelled ones", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		lines := []string{
 			"CAFE LUNA", "-€12.00",
 			"Paid from delivery", "Saved €4.44",
@@ -26,9 +26,9 @@ func TestParseLines(t *testing.T) {
 			"Paid from delivery", "Saved €10.36",
 		}
 		fallbackDate := time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
-		// Act
+		// When
 		transactions, err := cobee.ParseLines(lines, fallbackDate)
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, []reports.Transaction{
 			{Counterparty: "CAFE LUNA", Description: "Paid from delivery", Amount: -12, Datetime: fallbackDate},
@@ -38,7 +38,7 @@ func TestParseLines(t *testing.T) {
 
 	t.Run("should parse spanish transactions and skip cancelled ones", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		lines := []string{
 			"7 Dic 2026",
 			"Autobuses Norte", "-0,00 €", "Anulada",
@@ -46,9 +46,9 @@ func TestParseLines(t *testing.T) {
 			"4 Dic 2026",
 			"Panaderia - Centro", "-3,00 €", "Pago compartido", "Ahorras 1,11 €",
 		}
-		// Act
+		// When
 		transactions, err := cobee.ParseLines(lines, time.Time{})
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, []reports.Transaction{
 			{
@@ -68,16 +68,16 @@ func TestParseLines(t *testing.T) {
 
 	t.Run("should use the fallback date only before the first date header", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		lines := []string{
 			"CAFE LUNA", "-€12.00", "Paid from delivery",
 			"1 Dec 2026",
 			"PIZZERIA NOVE", "-€28.00", "Paid from delivery",
 		}
 		fallbackDate := time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
-		// Act
+		// When
 		transactions, err := cobee.ParseLines(lines, fallbackDate)
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, fallbackDate, transactions[0].Datetime)
 		assert.Equal(t, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), transactions[1].Datetime)
@@ -107,11 +107,11 @@ func TestParseLines(t *testing.T) {
 		for _, amountCase := range amountCases {
 			t.Run(amountCase.line, func(t *testing.T) {
 				t.Parallel()
-				// Arrange
+				// Given
 				lines := []string{"1 Dec 2026", "SHOP", amountCase.line, "Paid"}
-				// Act
+				// When
 				transactions, err := cobee.ParseLines(lines, time.Time{})
-				// Assert
+				// Then
 				require.NoError(t, err)
 				assert.InDelta(t, amountCase.amount, transactions[0].Amount, 0.001)
 			})
@@ -138,11 +138,11 @@ func TestParseLines(t *testing.T) {
 		for _, dateCase := range dateCases {
 			t.Run(dateCase.line, func(t *testing.T) {
 				t.Parallel()
-				// Arrange
+				// Given
 				lines := []string{dateCase.line, "SHOP", "-€1.00", "Paid"}
-				// Act
+				// When
 				transactions, err := cobee.ParseLines(lines, time.Time{})
-				// Assert
+				// Then
 				require.NoError(t, err)
 				assert.Equal(t, dateCase.date, transactions[0].Datetime)
 			})
@@ -155,11 +155,11 @@ func TestParseLines(t *testing.T) {
 		for _, line := range []string{"30 Feb 2026", "29 Feb 2027", "32 Dic 2026", "0 Dec 2026"} {
 			t.Run(line, func(t *testing.T) {
 				t.Parallel()
-				// Arrange
+				// Given
 				lines := []string{line, "SHOP", "-€1.00", "Paid"}
-				// Act
+				// When
 				_, err := cobee.ParseLines(lines, time.Time{})
-				// Assert
+				// Then
 				require.ErrorIs(t, err, cobee.ErrInvalidDate)
 			})
 		}
@@ -167,29 +167,29 @@ func TestParseLines(t *testing.T) {
 
 	t.Run("should fail when a transaction has no date and no fallback date", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		lines := []string{"CAFE LUNA", "-€12.00", "Paid from delivery"}
-		// Act
+		// When
 		_, err := cobee.ParseLines(lines, time.Time{})
-		// Assert
+		// Then
 		require.ErrorIs(t, err, cobee.ErrMissingDate)
 	})
 
 	t.Run("should fail when a transaction has no amount", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		lines := []string{"1 Dec 2026", "CAFE LUNA", "Paid from delivery"}
-		// Act
+		// When
 		_, err := cobee.ParseLines(lines, time.Time{})
-		// Assert
+		// Then
 		require.ErrorIs(t, err, cobee.ErrMissingAmount)
 	})
 
 	t.Run("should return no transactions when there are no lines", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		transactions, err := cobee.ParseLines([]string{}, time.Time{})
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Empty(t, transactions)
 	})

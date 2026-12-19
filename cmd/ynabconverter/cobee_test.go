@@ -30,9 +30,9 @@ func TestCobee2ynab(t *testing.T) {
 
 	t.Run("should convert a spanish screenshot with several days", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "tests/utils/examples/cobee/spanish_several_days.png")
-		// Assert
+		// Then
 		require.NoError(t, err, output)
 		assert.Equal(t,
 			"Date,Payee,Memo,Amount\n"+
@@ -44,9 +44,9 @@ func TestCobee2ynab(t *testing.T) {
 
 	t.Run("should convert a spanish screenshot with thousands and repeated merchants", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "tests/utils/examples/cobee/spanish_one_day.png")
-		// Assert
+		// Then
 		require.NoError(t, err, output)
 		assert.Equal(t,
 			"Date,Payee,Memo,Amount\n"+
@@ -58,9 +58,9 @@ func TestCobee2ynab(t *testing.T) {
 
 	t.Run("should date an english screenshot without date header with the date flag", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "tests/utils/examples/cobee/english_without_date.png", "-date", "2026-12-09")
-		// Assert
+		// Then
 		require.NoError(t, err, output)
 		assert.Equal(t,
 			"Date,Payee,Memo,Amount\n"+
@@ -71,9 +71,9 @@ func TestCobee2ynab(t *testing.T) {
 
 	t.Run("should ask for the date flag when the screenshot has no date header", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "tests/utils/examples/cobee/english_without_date.png")
-		// Assert
+		// Then
 		require.Error(t, err)
 		assert.Contains(t, output, "no date header above it")
 		assert.Contains(t, output, "-date")
@@ -81,27 +81,27 @@ func TestCobee2ynab(t *testing.T) {
 
 	t.Run("should fail when the date flag is not a date", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "tests/utils/examples/cobee/english_without_date.png", "-date", "09/12/2026")
-		// Assert
+		// Then
 		require.Error(t, err)
 		assert.Contains(t, output, "-date must look like 2026-12-31")
 	})
 
 	t.Run("should fail when file is not provided", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "")
-		// Assert
+		// Then
 		require.Error(t, err)
 		assert.Contains(t, output, "it is required to set a file to be converted")
 	})
 
 	t.Run("should fail when file does not exist", func(t *testing.T) {
 		t.Parallel()
-		// Act
+		// When
 		output, err := runCobee(t, "-file", "tests/utils/examples/cobee/does-not-exist.png")
-		// Assert
+		// Then
 		require.Error(t, err)
 		assert.Contains(t, output, "fail to open file: stat tests/utils/examples/cobee/does-not-exist.png")
 	})

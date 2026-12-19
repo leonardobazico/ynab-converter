@@ -20,12 +20,12 @@ func TestTextRecognizer(t *testing.T) {
 		if os.Getenv("SKIP_INTEGRATION") == "true" {
 			t.Skip("Skipping integration test")
 		}
-		// Arrange
+		// Given
 		recognizer := ocr.NewTextRecognizer()
 		screenshotPath := filepath.Join("..", "..", "tests", "utils", "examples", "cobee", "spanish_several_days.png")
-		// Act
+		// When
 		lines, err := recognizer.RecognizeLines(t.Context(), screenshotPath)
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, []string{
 			"8 Dic 2026",
@@ -44,25 +44,25 @@ func TestTextRecognizer(t *testing.T) {
 
 	t.Run("should fail when the screenshot does not exist", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		recognizer := ocr.NewTextRecognizer()
-		// Act
+		// When
 		_, err := recognizer.RecognizeLines(t.Context(), "does-not-exist.png")
-		// Assert
+		// Then
 		require.ErrorContains(t, err, "fail to open file: stat does-not-exist.png: no such file or directory")
 	})
 
 	t.Run("should return the configured lines when nulled", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		configuredLines := []ocr.TextLine{
 			{Text: "1 Dec 2026", Left: 0.05, Right: 0.22},
 			{Text: "CAFE LUNA", Left: 0.18, Right: 0.4},
 		}
 		recognizer := ocr.CreateNull(configuredLines)
-		// Act
+		// When
 		lines, err := recognizer.RecognizeLines(t.Context(), "any.png")
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, configuredLines, lines)
 	})

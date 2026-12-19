@@ -19,9 +19,8 @@ var (
 
 var (
 	dateHeaderPattern = regexp.MustCompile(`^(\d{1,2})\s+(\p{L}{3})\.?\s+(\d{4})$`)
-	// OCR reads Cobee's stylized minus sign as various characters, so any single non-digit sign counts as negative.
-	amountPattern = regexp.MustCompile(`^(\D?)(\d{1,3}(?:[.,]\d{3})*|\d+)[.,](\d{2})$`)
-	savingPattern = regexp.MustCompile(`^(Saved|Ahorras)`)
+	amountPattern     = regexp.MustCompile(`^(\D?)(\d{1,3}(?:[.,]\d{3})*|\d+)[.,](\d{2})$`)
+	savingPattern     = regexp.MustCompile(`^(Saved|Ahorras)`)
 )
 
 type pendingTransaction struct {
@@ -32,9 +31,6 @@ type pendingTransaction struct {
 	date      time.Time
 }
 
-// ParseLines turns OCR text lines of a Cobee transaction list, in reading order, into transactions.
-// It reads the English and Spanish app. Transactions above the first date header get fallbackDate;
-// a zero fallbackDate means none.
 func ParseLines(lines []string, fallbackDate time.Time) ([]reports.Transaction, error) {
 	pendingTransactions, err := groupLines(lines, fallbackDate)
 	if err != nil {
@@ -64,13 +60,13 @@ func groupLines(lines []string, fallbackDate time.Time) ([]*pendingTransaction, 
 
 	for _, rawLine := range lines {
 		line := strings.TrimSpace(rawLine)
-		headerDate, err := parseDateHeader(line)
-		if err != nil {
-			return nil, err
-		}
+		if isDateHeader(line) {
+			headerDate, err := parseDateHeader(line)
+			if err != nil {
+				return nil, err
+			}
 
-		if headerDate != nil {
-			currentDate = *headerDate
+			currentDate = headerDate
 
 			continue
 		}
@@ -103,26 +99,28 @@ func appendLine(pendingTransactions []*pendingTransaction, line string, date tim
 	return append(pendingTransactions, newPendingTransaction(line, date))
 }
 
-// parseDateHeader returns nil when the line is not a date header.
-func parseDateHeader(line string) (*time.Time, error) {
+func isDateHeader(line string) bool {
 	match := dateHeaderPattern.FindStringSubmatch(line)
 	if match == nil {
-		return nil, nil //nolint:nilnil // a line that is not a date header is not an error
+		return false
 	}
 
-	month, isMonth := monthByAbbreviation(match[2])
-	if !isMonth {
-		return nil, nil //nolint:nilnil // a line that is not a date header is not an error
-	}
+	_, isMonth := monthByAbbreviation(match[2])
 
+	return isMonth
+}
+
+func parseDateHeader(line string) (time.Time, error) {
+	match := dateHeaderPattern.FindStringSubmatch(line)
+	month, _ := monthByAbbreviation(match[2])
 	day, _ := strconv.Atoi(match[1])
 	year, _ := strconv.Atoi(match[3])
 	date := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
 	if date.Day() != day {
-		return nil, fmt.Errorf("%q: %w", line, ErrInvalidDate)
+		return time.Time{}, fmt.Errorf("%q: %w", line, ErrInvalidDate)
 	}
 
-	return &date, nil
+	return date, nil
 }
 
 func monthByAbbreviation(abbreviation string) (time.Month, bool) {
