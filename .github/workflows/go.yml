@@ -21,14 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: 'go.mod'
-          cache: true
-          cache-dependency-path: |
-            go.sum
-            go.sum
+      - name: Set up tools from mise.toml
+        uses: jdx/mise-action@v3
 
       - name: Install CI dependencies
         run: make install-ci-dependencies
