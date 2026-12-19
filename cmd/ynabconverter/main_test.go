@@ -21,6 +21,7 @@ func TestMain(t *testing.T) {
 	cli := buildCli(t, projectFolderPath)
 
 	t.Run("should show available commands when nothings is passed", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(t.Context(), cli, "")
 		cmd.Env = append([]string{}, os.Environ()...)
@@ -33,6 +34,7 @@ func TestMain(t *testing.T) {
 	})
 
 	t.Run("should show available commands when command is not recognize", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		cmd := exec.CommandContext(t.Context(), cli, "do-nothing")
 		cmd.Env = append([]string{}, os.Environ()...)

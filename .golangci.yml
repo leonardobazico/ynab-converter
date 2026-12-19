@@ -88,6 +88,7 @@ linters:
     - testableexamples
     - testifylint
     - testpackage
+    - tparallel
     - thelper
     - unconvert
     - unparam
@@ -101,7 +102,6 @@ linters:
   disable:
     - forbidigo
     - importas
-    - tparallel
     - wsl
   settings:
     depguard:

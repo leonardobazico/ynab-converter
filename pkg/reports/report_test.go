@@ -13,6 +13,7 @@ func TestTransaction(t *testing.T) {
 	t.Parallel()
 
 	t.Run("should implement report.Transactioner interface", func(t *testing.T) {
+		t.Parallel()
 		// Given
 		transaction := reports.Transaction{
 			Counterparty: "MTA*NYCT PAYGO",
@@ -27,6 +28,7 @@ func TestTransaction(t *testing.T) {
 		assert.True(t, implementsInterface, "Transaction does not implement Transactioner interface")
 
 		t.Run("should return the counterparty", func(t *testing.T) {
+			t.Parallel()
 			// When
 			counterparty := transaction.GetCounterparty()
 			// Then
@@ -34,6 +36,7 @@ func TestTransaction(t *testing.T) {
 		})
 
 		t.Run("should return the description", func(t *testing.T) {
+			t.Parallel()
 			// When
 			description := transaction.GetDescription()
 			// Then
@@ -41,6 +44,7 @@ func TestTransaction(t *testing.T) {
 		})
 
 		t.Run("should return the amount", func(t *testing.T) {
+			t.Parallel()
 			// When
 			amount, _ := transaction.GetAmount()
 			// Then
@@ -48,6 +52,7 @@ func TestTransaction(t *testing.T) {
 		})
 
 		t.Run("should return the datetime", func(t *testing.T) {
+			t.Parallel()
 			// When
 			datetime, _ := transaction.GetDatetime()
 			// Then
