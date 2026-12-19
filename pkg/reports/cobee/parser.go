@@ -21,7 +21,7 @@ var (
 	dateHeaderPattern = regexp.MustCompile(`^(\d{1,2})\s+(\p{L}{3})\.?\s+(\d{4})$`)
 	// OCR reads Cobee's stylized minus sign as various characters, so any single non-digit sign counts as negative.
 	amountPattern = regexp.MustCompile(`^(\D?)(\d{1,3}(?:[.,]\d{3})*|\d+)[.,](\d{2})$`)
-	savingPattern = regexp.MustCompile(`^(Saved|Ahorras)\b`)
+	savingPattern = regexp.MustCompile(`^(Saved|Ahorras)`)
 )
 
 type pendingTransaction struct {

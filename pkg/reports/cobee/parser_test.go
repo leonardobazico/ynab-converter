@@ -42,7 +42,7 @@ func TestParseLines(t *testing.T) {
 		lines := []string{
 			"7 Dic 2026",
 			"Autobuses Norte", "-0,00 €", "Anulada",
-			"Tren Ligero S.L.", "-1,50 €", "De tu salario flexibilizable", "Ahorras 0,56 €",
+			"Tren Ligero S.L.", "-1,50 €", "De tu salario flexibilizable", "Ahorras0,56 €",
 			"4 Dic 2026",
 			"Panaderia - Centro", "-3,00 €", "Pago compartido", "Ahorras 1,11 €",
 		}
