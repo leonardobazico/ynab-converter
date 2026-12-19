@@ -24,7 +24,7 @@ func TestCash2ynab(t *testing.T) {
 	cli := buildCli(t, projectFolderPath)
 	t.Run("should run ynabconverter cashapp command and get the output", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "cashapp", "-file", "tests/utils/examples/cash_app_report_sample.csv")
+		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "tests/utils/examples/cash_app_report_sample.csv")
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -40,7 +40,7 @@ func TestCash2ynab(t *testing.T) {
 
 	t.Run("should fail when file does not exist", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "cashapp", "-file", "tests/utils/examples/does-not-exist.csv")
+		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "tests/utils/examples/does-not-exist.csv")
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -56,7 +56,7 @@ func TestCash2ynab(t *testing.T) {
 
 	t.Run("should fail when file is not provided", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "cashapp", "-file", "")
+		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "")
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -72,7 +72,13 @@ func TestCash2ynab(t *testing.T) {
 
 	t.Run("should handle absolute path", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "cashapp", "-file", projectFolderPath+"/tests/utils/examples/cash_app_report_sample.csv")
+		cmd := exec.CommandContext(
+			t.Context(),
+			cli,
+			"cashapp",
+			"-file",
+			projectFolderPath+"/tests/utils/examples/cash_app_report_sample.csv",
+		)
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -88,7 +94,7 @@ func TestCash2ynab(t *testing.T) {
 
 	t.Run("should handle relative path", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "cashapp", "-file", "./tests/utils/examples/cash_app_report_sample.csv")
+		cmd := exec.CommandContext(t.Context(), cli, "cashapp", "-file", "./tests/utils/examples/cash_app_report_sample.csv")
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -104,7 +110,8 @@ func TestCash2ynab(t *testing.T) {
 
 	t.Run("should handle level up relative path", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(
+		cmd := exec.CommandContext(
+			t.Context(),
 			cli,
 			"cashapp",
 			"-file",
