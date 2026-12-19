@@ -29,7 +29,7 @@ func TestMain(t *testing.T) {
 		output, err := cmd.CombinedOutput()
 		// Then
 		require.Error(t, err)
-		assert.Equal(t, "Command available: cashapp", string(output))
+		assert.Equal(t, "Commands available: cashapp, cobee", string(output))
 	})
 
 	t.Run("should show available commands when command is not recognize", func(t *testing.T) {
@@ -41,7 +41,7 @@ func TestMain(t *testing.T) {
 		output, err := cmd.CombinedOutput()
 		// Then
 		require.Error(t, err)
-		assert.Equal(t, "Command available: cashapp", string(output))
+		assert.Equal(t, "Commands available: cashapp, cobee", string(output))
 	})
 }
 

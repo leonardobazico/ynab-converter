@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 
+	"ynabconverter/pkg/reports"
 	"ynabconverter/pkg/reports/cashapp"
 	"ynabconverter/pkg/reports/ynab"
 )
@@ -28,8 +29,10 @@ func cashApp(cashAppCmd *flag.FlagSet, cashAppFile *string) {
 		log.Fatalf("Error parsing file records: %v", err)
 	}
 
-	transactions := cashAppImporter.GetTransactions()
+	writeYnabCsv(cashAppImporter.GetTransactions())
+}
 
+func writeYnabCsv(transactions []reports.Transactioner) {
 	ynabRecordTransformer := ynab.NewYnabRecordTransformer()
 	records, err := ynabRecordTransformer.GetRecordsWithHeader(transactions)
 	if err != nil {
