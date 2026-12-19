@@ -37,10 +37,44 @@ Date,Payee,Memo,Amount
 ynabconverter cashapp -file cashapp_report.csv > ynab_transactions.csv
 ```
 
+## Cobee
+
+Converts a screenshot of the Cobee app's transaction list, in English or Spanish, to the YNAB csv report.
+Text recognition runs locally with [RapidOCR](https://github.com/RapidAI/RapidOCR) through `uv`, which installs it
+on first use. Cancelled transactions are left out.
+
+### Usage
+
+```bash
+ynabconverter cobee -file cobee_screenshot.png > ynab_transactions.csv
+```
+
+Each transaction takes the date header above it. When the screenshot starts below a date header, pass the date of the
+first transactions with `-date`:
+
+```bash
+ynabconverter cobee -file cobee_screenshot.png -date 2026-12-09 > ynab_transactions.csv
+```
+
+### Test screenshots
+
+Real screenshots hold private data and stay out of the repository. The tests use made-up screens in
+`tests/utils/examples/cobee/*.html`; after editing one, render the PNGs again with:
+
+```bash
+scripts/generate-cobee-screenshots.sh
+```
+
 ## Tech stack
 
 This is a simple cli tool written in Go lang.
 gotestsum is used for testing.
+
+Tool versions (Go, golangci-lint, gotestsum, uv) live in `mise.toml`. Install them with:
+
+```bash
+mise install
+```
 
 ### Continuous Integration
 
