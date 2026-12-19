@@ -1,5 +1,4 @@
 #!/bin/sh
-# Renders the fake Cobee screens used by the acceptance tests. Real screenshots hold private data and stay out of git.
 set -e
 
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"

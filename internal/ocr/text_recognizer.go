@@ -13,8 +13,7 @@ const (
 	pythonVersion      = "3.12"
 	rapidOCRVersion    = "3.10.1"
 	onnxRuntimeVersion = "1.32.0"
-	// use_cls=False: the text angle classifier flips struck-through text upside down, reading "-0,00 €" as "300'0-".
-	recognizeScript = `import json, sys
+	recognizeScript    = `import json, sys
 from PIL import Image
 from rapidocr import RapidOCR
 width = Image.open(sys.argv[1]).width
@@ -26,7 +25,6 @@ lines = [
 print(json.dumps(lines))`
 )
 
-// TextLine is a line of recognized text; Left and Right are its horizontal edges as fractions of the image width.
 type TextLine struct {
 	Text  string  `json:"text"`
 	Left  float64 `json:"left"`
@@ -35,7 +33,6 @@ type TextLine struct {
 
 type recognizeFunc func(ctx context.Context, imagePath string) ([]TextLine, error)
 
-// TextRecognizer reads the text lines of an image, top to bottom and left to right.
 type TextRecognizer struct {
 	recognize recognizeFunc
 }
@@ -44,7 +41,6 @@ func (recognizer TextRecognizer) RecognizeLines(ctx context.Context, imagePath s
 	return recognizer.recognize(ctx, imagePath)
 }
 
-// NewTextRecognizer runs RapidOCR through uv, which installs the pinned Python packages on first use.
 func NewTextRecognizer() TextRecognizer {
 	return TextRecognizer{recognize: recognizeWithRapidOCR}
 }

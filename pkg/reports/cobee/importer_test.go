@@ -17,7 +17,7 @@ func TestScreenshotImporter(t *testing.T) {
 
 	t.Run("should ignore text read from icons in the left column", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		recognizer := ocr.CreateNull([]ocr.TextLine{
 			{Text: "2 Dic 2026", Left: 0.05, Right: 0.19},
 			{Text: "Tranvia Costa", Left: 0.18, Right: 0.45},
@@ -32,9 +32,9 @@ func TestScreenshotImporter(t *testing.T) {
 		})
 		importer := cobee.NewScreenshotImporter(recognizer)
 		date := time.Date(2026, 12, 2, 0, 0, 0, 0, time.UTC)
-		// Act
+		// When
 		transactions, err := importer.ImportScreenshot(t.Context(), "screenshot.png", time.Time{})
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, []reports.Transaction{
 			{Counterparty: "Tranvia Costa", Description: "De bolsa", Amount: -19.6, Datetime: date},
@@ -44,7 +44,7 @@ func TestScreenshotImporter(t *testing.T) {
 
 	t.Run("should use the fallback date for transactions above the first date header", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		recognizer := ocr.CreateNull([]ocr.TextLine{
 			{Text: "CAFE LUNA", Left: 0.14, Right: 0.29},
 			{Text: "-€14.50", Left: 0.81, Right: 0.92},
@@ -52,20 +52,20 @@ func TestScreenshotImporter(t *testing.T) {
 		})
 		importer := cobee.NewScreenshotImporter(recognizer)
 		fallbackDate := time.Date(2026, 12, 9, 0, 0, 0, 0, time.UTC)
-		// Act
+		// When
 		transactions, err := importer.ImportScreenshot(t.Context(), "screenshot.png", fallbackDate)
-		// Assert
+		// Then
 		require.NoError(t, err)
 		assert.Equal(t, fallbackDate, transactions[0].Datetime)
 	})
 
 	t.Run("should fail when the screenshot cannot be read", func(t *testing.T) {
 		t.Parallel()
-		// Arrange
+		// Given
 		importer := cobee.NewScreenshotImporter(ocr.NewTextRecognizer())
-		// Act
+		// When
 		_, err := importer.ImportScreenshot(t.Context(), "does-not-exist.png", time.Time{})
-		// Assert
+		// Then
 		require.ErrorContains(t, err, "fail to open file")
 	})
 }
