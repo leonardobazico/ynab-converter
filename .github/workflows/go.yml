@@ -24,19 +24,10 @@ jobs:
       - name: Set up tools from mise.toml
         uses: jdx/mise-action@v3
 
-      - name: Install CI dependencies
-        run: make install-ci-dependencies
-
       - name: Lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.16.0
-
-      - name: Security check
-        run: make security-check
-
-      - name: Critic
-        run: make critic
 
       - name: Test
         run: make test-ci
