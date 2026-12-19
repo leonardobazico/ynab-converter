@@ -22,7 +22,7 @@ linters:
     - errname
     - errorlint
     - exhaustive
-    - exhaustruct
+    - exhaustruct_v5
     - exptostd
     - fatcontext
     - forcetypeassert
@@ -40,7 +40,7 @@ linters:
     - godox
     - goheader
     - gomoddirectives
-    - gomodguard
+    - gomodguard_v2
     - goprintffuncname
     - gosec
     - gosmopolitan
@@ -116,10 +116,14 @@ linters:
       - std-error-handling
     rules:
       - linters:
-          - exhaustruct
+          - exhaustruct_v5
           - funlen
           - goconst
         path: _test\.go
+      - linters:
+          - gosec
+        path: _test\.go
+        text: G204
     paths:
       - third_party$
       - builtin$

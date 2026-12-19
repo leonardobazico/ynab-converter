@@ -2,13 +2,12 @@ GOTEST=gotestsum --format=testname
 
 install-ci-dependencies:
 	go version
-	go install github.com/securego/gosec/v2/cmd/gosec@v2.20.0
-	go install github.com/go-critic/go-critic/cmd/gocritic@v0.11.4
+	go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+	go install github.com/go-critic/go-critic/cmd/gocritic@v0.15.0
 
 
 setup-dev: install-ci-dependencies
-	go install gotest.tools/gotestsum@v1.12.0
-	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.1.0
+	mise install
 
 lint:
 	golangci-lint run ./...

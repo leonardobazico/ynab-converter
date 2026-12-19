@@ -22,7 +22,7 @@ func TestMain(t *testing.T) {
 
 	t.Run("should show available commands when nothings is passed", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "")
+		cmd := exec.CommandContext(t.Context(), cli, "")
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -34,7 +34,7 @@ func TestMain(t *testing.T) {
 
 	t.Run("should show available commands when command is not recognize", func(t *testing.T) {
 		// Given
-		cmd := exec.Command(cli, "do-nothing")
+		cmd := exec.CommandContext(t.Context(), cli, "do-nothing")
 		cmd.Env = append([]string{}, os.Environ()...)
 		cmd.Dir = projectFolderPath
 		// When
@@ -62,9 +62,9 @@ func buildCli(tb testing.TB, projectFolderPath string) string {
 	cliPath := "bin/ynabconverter-test"
 	var cmd *exec.Cmd
 	if _, present := os.LookupEnv("GOCOVERDIR"); present {
-		cmd = exec.Command("go", "build", "-cover", "-o", cliPath, "./cmd/ynabconverter/...")
+		cmd = exec.CommandContext(tb.Context(), "go", "build", "-cover", "-o", cliPath, "./cmd/ynabconverter/...")
 	} else {
-		cmd = exec.Command("go", "build", "-o", cliPath, "./cmd/ynabconverter/...")
+		cmd = exec.CommandContext(tb.Context(), "go", "build", "-o", cliPath, "./cmd/ynabconverter/...")
 	}
 	cmd.Dir = projectFolderPath
 	err := cmd.Run()
