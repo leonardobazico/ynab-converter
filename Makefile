@@ -1,12 +1,6 @@
 GOTEST=gotestsum --format=testname
 
-install-ci-dependencies:
-	go version
-	go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
-	go install github.com/go-critic/go-critic/cmd/gocritic@v0.15.0
-
-
-setup-dev: install-ci-dependencies
+setup-dev:
 	mise install
 
 lint:
@@ -15,13 +9,7 @@ lint:
 lint-fix:
 	golangci-lint run --fix ./...
 
-security-check:
-	gosec ./...
-
-critic:
-	gocritic check -enableAll ./...
-
-test: lint security-check critic
+test: lint
 	$(GOTEST) -- -count=1 ./...
 
 test-watch:

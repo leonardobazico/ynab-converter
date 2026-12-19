@@ -159,6 +159,8 @@ linters:
           deny:
             - pkg: github.com/stretchr/testify/mock
               desc: use real objects or a Nullable created with CreateNull instead of mocks
+    gocritic:
+      enable-all: true
     paralleltest:
       ignore-missing: false
       ignore-missing-subtests: true
